@@ -65,3 +65,42 @@ pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
   "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda.codigo}`, // Clave con espacio: va entre comillas
   Importe: `${importe} ${configuracion.moneda.codigo}`
 });
+
+// -----------------------------------------------------------------------------
+// 1.2 · Referencias y copia
+// Reto: crear la factura F-2026-0002 para el mismo cliente a partir de la
+// primera, sin modificar la original, y mostrarla en #oferta.
+// -----------------------------------------------------------------------------
+
+//Asigna la factura a una variable alias
+const alias = factura;
+console.log(alias === factura); //true
+
+//Copia superficial
+const copiaSuperficial = {...factura};
+console.log(copiaSuperficial === factura); // false: objetos distintos
+console.log(copiaSuperficial.socio === factura.socio); // true: ¡el socio es compartido!
+
+//Structured Clone
+const duplicado = structuredClone(factura);
+duplicado.numero = "F-2027-0003";
+duplicado.meses = 2;
+duplicado.fecha = "1-1-2027"
+duplicado.socio.tarifa = "mañanas";
+
+console.log(factura.socio.tarifa);   // la original no cambia
+console.log(duplicado.socio.tarifa); // aqui si cambia
+
+// Mostrar el duplicado en la página (#oferta).
+pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
+  Numero: duplicado.numero,
+  Fecha: duplicado.fecha,
+  Socio: duplicado.socio.numeroSocio,
+  Tarifa: duplicado.socio.tarifa,
+  NombreEmisor: duplicado.datosEmisor.nombre,
+  Cif: duplicado.datosEmisor.cif,
+  Ciudad: duplicado.datosEmisor.ciudad,
+  Meses: duplicado.meses,
+  precioUnitario: `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
+  Importe: `${duplicado.meses * duplicado.precioUnitario} ${configuracion.moneda.codigo}`
+});
