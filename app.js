@@ -14,6 +14,7 @@ mostrarEstado("app.js cargado correctamente");
 //Configuracion congelada con el IVA y la moneda
 const configuracion = Object.freeze({
     iva : 0.21,
+    descuento : 0.10,
     moneda : {
         codigo : "EUR"
     }
@@ -103,4 +104,99 @@ pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
   Meses: duplicado.meses,
   precioUnitario: `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
   Importe: `${duplicado.meses * duplicado.precioUnitario} ${configuracion.moneda.codigo}`
+});
+
+// -----------------------------------------------------------------------------
+// 1.3 · Métodos y this
+// Reto: calcular la base, el IVA y el total con métodos y conectar el botón
+// «Recalcular total» sin que el método pierda su objeto.
+// -----------------------------------------------------------------------------
+
+// this será el objeto desde el que se llame al método.
+const operaciones = {
+  calcularBase() {
+    return this.meses * this.precioUnitario;
+  },
+  calcularIva() {
+    return this.calcularBase() * configuracion.iva;
+  },
+  calcularDescuento() {
+    if(this.socio.tarifa === "mañanas"){
+        return this.calcularIva() * configuracion.descuento;
+    }else{
+        return 0;
+    }
+  },
+  calcularTotal() {
+    return (this.calcularBase() + this.calcularIva() - this.calcularDescuento());
+  }
+};
+
+// Asignamos las MISMAS funciones a las dos facturas.
+// Se añaden después de duplicar porque structuredClone() no copia funciones.
+factura.calcularBase = operaciones.calcularBase;
+factura.calcularIva = operaciones.calcularIva;
+factura.calcularDescuento = operaciones.calcularDescuento;
+factura.calcularTotal = operaciones.calcularTotal;
+
+duplicado.calcularBase = operaciones.calcularBase;
+duplicado.calcularIva = operaciones.calcularIva;
+duplicado.calcularDescuento = operaciones.calcularDescuento;
+duplicado.calcularTotal = operaciones.calcularTotal;
+
+console.log(factura.calcularTotal()); 
+console.log(duplicado.calcularTotal());
+
+// ❌ Si guardamos el método en una variable, se pierde el objeto:
+// const calcular = factura.calcularTotal;
+
+// Pintar las dos fichas. Lo agrupamos en una función para repetirlo al pulsar el botón.
+function pintarFacturas() {
+  pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
+    Numero: factura.numero,
+    Fecha: factura.fecha,
+    Socio: factura.socio.numeroSocio,
+    Tarifa: factura.socio.tarifa,
+    NombreEmisor: factura.datosEmisor.nombre,
+    Cif: factura.datosEmisor.cif,
+    Ciudad: factura.datosEmisor.ciudad,
+    Meses: factura.meses,
+    "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda.codigo}`,
+    Base: `${factura.calcularBase()} ${configuracion.moneda.codigo}`,
+    IVA: `${factura.calcularIva()} ${configuracion.moneda.codigo}`,
+    Descuento: `${factura.calcularDescuento()} ${configuracion.moneda.codigo}`,
+    Total: `${factura.calcularTotal()} ${configuracion.moneda.codigo}`
+  });
+
+  pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
+    Numero: duplicado.numero,
+    Fecha: duplicado.fecha,
+    Socio: duplicado.socio.numeroSocio,
+    Tarifa: duplicado.socio.tarifa,
+    NombreEmisor: duplicado.datosEmisor.nombre,
+    Cif: duplicado.datosEmisor.cif,
+    Ciudad: duplicado.datosEmisor.ciudad,
+    Meses: duplicado.meses,
+    "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
+    Base: `${duplicado.calcularBase()} ${configuracion.moneda.codigo}`,
+    IVA: `${duplicado.calcularIva()} ${configuracion.moneda.codigo}`,
+    Descuento: `${duplicado.calcularDescuento()} ${configuracion.moneda.codigo}`,
+    Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`
+  });
+}
+
+pintarFacturas();
+
+// Botón «Recalcular total»: añade una unidad y vuelve a calcular.
+const botonRecalcular = document.querySelector("#recalcular");
+
+// ❌ botonRecalcular.addEventListener("click", factura.calcularTotal);
+//    El navegador llama a la función con this = el botón, que no tiene calcularBase():
+//    TypeError: this.calcularBase is not a function.
+
+// ✅ La función flecha mantiene la llamada factura.calcularTotal(): this es factura.
+botonRecalcular.addEventListener("click", () => {
+  factura.meses += 1;
+  pintarFacturas();
+  mostrarEstado(`Total recalculado: ${factura.calcularTotal()} ${configuracion.moneda.codigo}`);
 });
