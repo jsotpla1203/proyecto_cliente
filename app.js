@@ -4,10 +4,10 @@
 // Ámbito: (escribe aquí el tuyo: Hotel, Gimnasio, Taller, Autoescuela o Restaurante)
 // =============================================================================
 
-// Funciones de pintado que se dan hechas (ver ui.js).
+//Funciones de pintado que se dan hechas (ver ui.js).
 import { pintarFicha, pintarTabla, mostrarEstado } from "./ui.js";
 
-// Prueba de carga: si ves este mensaje en la consola, el script está enlazado.
+//Prueba de carga: si ves este mensaje en la consola, el script está enlazado.
 console.log("app.js cargado correctamente");
 mostrarEstado("app.js cargado correctamente");
 
@@ -41,7 +41,7 @@ const factura = {
     pagada : false
 };
 
-// Consultar propiedades: con punto o con corchetes.
+//Consultar propiedades: con punto o con corchetes.
 console.log(factura.numero);
 console.log(factura["fecha"]);
 console.log(factura.socio.tarifa);
@@ -92,7 +92,7 @@ duplicado.socio.tarifa = "mañanas";
 console.log(factura.socio.tarifa);   // la original no cambia
 console.log(duplicado.socio.tarifa); // aqui si cambia
 
-// Mostrar el duplicado en la página (#oferta).
+//Mostrar el duplicado en la página (#oferta).
 pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
   Numero: duplicado.numero,
   Fecha: duplicado.fecha,
@@ -112,7 +112,7 @@ pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
 // «Recalcular total» sin que el método pierda su objeto.
 // -----------------------------------------------------------------------------
 
-// this será el objeto desde el que se llame al método.
+//this será el objeto desde el que se llame al método.
 const operaciones = {
   calcularBase() {
     return this.meses * this.precioUnitario;
@@ -132,8 +132,8 @@ const operaciones = {
   }
 };
 
-// Asignamos las MISMAS funciones a las dos facturas.
-// Se añaden después de duplicar porque structuredClone() no copia funciones.
+//Asignamos las MISMAS funciones a las dos facturas.
+//Se añaden después de duplicar porque structuredClone() no copia funciones.
 factura.calcularBase = operaciones.calcularBase;
 factura.calcularIva = operaciones.calcularIva;
 factura.calcularDescuento = operaciones.calcularDescuento;
@@ -147,10 +147,10 @@ duplicado.calcularTotal = operaciones.calcularTotal;
 console.log(factura.calcularTotal()); 
 console.log(duplicado.calcularTotal());
 
-// ❌ Si guardamos el método en una variable, se pierde el objeto:
-// const calcular = factura.calcularTotal;
+//Si guardamos el método en una variable, se pierde el objeto:
+//const calcular = factura.calcularTotal;
 
-// Pintar las dos fichas. Lo agrupamos en una función para repetirlo al pulsar el botón.
+//Pintar las dos fichas. Lo agrupamos en una función para repetirlo al pulsar el botón.
 function pintarFacturas() {
   pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
     Numero: factura.numero,
@@ -165,7 +165,8 @@ function pintarFacturas() {
     Base: `${factura.calcularBase()} ${configuracion.moneda.codigo}`,
     IVA: `${factura.calcularIva()} ${configuracion.moneda.codigo}`,
     Descuento: `${factura.calcularDescuento()} ${configuracion.moneda.codigo}`,
-    Total: `${factura.calcularTotal()} ${configuracion.moneda.codigo}`
+    Total: `${factura.calcularTotal()} ${configuracion.moneda.codigo}`,
+    Domiciliacion: factura.cliente?.domiciliacion?.iban ?? "Sin indicar"
   });
 
   pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
@@ -181,22 +182,44 @@ function pintarFacturas() {
     Base: `${duplicado.calcularBase()} ${configuracion.moneda.codigo}`,
     IVA: `${duplicado.calcularIva()} ${configuracion.moneda.codigo}`,
     Descuento: `${duplicado.calcularDescuento()} ${configuracion.moneda.codigo}`,
-    Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`
+    Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`,
+    Domiciliacion: duplicado.cliente?.domiciliacion?.iban ?? "Sin indicar"
   });
 }
 
 pintarFacturas();
 
-// Botón «Recalcular total»: añade una unidad y vuelve a calcular.
+//Botón «Recalcular total»: añade una unidad y vuelve a calcular.
 const botonRecalcular = document.querySelector("#recalcular");
 
-// ❌ botonRecalcular.addEventListener("click", factura.calcularTotal);
-//    El navegador llama a la función con this = el botón, que no tiene calcularBase():
-//    TypeError: this.calcularBase is not a function.
+//botonRecalcular.addEventListener("click", factura.calcularTotal);
+//El navegador llama a la función con this = el botón, que no tiene calcularBase():
+//TypeError: this.calcularBase is not a function.
 
-// ✅ La función flecha mantiene la llamada factura.calcularTotal(): this es factura.
+//La función flecha mantiene la llamada factura.calcularTotal(): this es factura.
 botonRecalcular.addEventListener("click", () => {
   factura.meses += 1;
   pintarFacturas();
   mostrarEstado(`Total recalculado: ${factura.calcularTotal()} ${configuracion.moneda.codigo}`);
 });
+
+
+// -----------------------------------------------------------------------------
+// 1.4 · Encadenamiento opcional ?.
+// Reto: mostrar la ficha aunque falten datos opcionales del cliente
+// (dirección de envío o teléfono), con «Sin indicar» donde falte un dato.
+// -----------------------------------------------------------------------------
+
+// La factura principal no tiene dirección ni teléfono.
+//console.log(factura.socio.domiciliacion.iban);
+console.log(factura.socio.domiciliacion?.iban ?? "Pago en recepción"); // Sin indicar
+
+// Al duplicado le añadimos una domiciliacion (solo a la copia).
+duplicado.cliente = { domiciliacion : {iban : "ES"} };
+console.log(duplicado.cliente?.domiciliacion?.iban ?? "Sin indicar"); // Málaga
+
+// Métodos opcionales: solo se llaman si existen.
+factura.enviarPorEmail?.(); // No existe: no se llama y no hay error.
+
+
+pintarFacturas();
