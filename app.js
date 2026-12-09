@@ -150,42 +150,44 @@ console.log(duplicado.calcularTotal());
 //Si guardamos el método en una variable, se pierde el objeto:
 //const calcular = factura.calcularTotal;
 
-//Pintar las dos fichas. Lo agrupamos en una función para repetirlo al pulsar el botón.
-function pintarFacturas() {
-  pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
-    Numero: factura.numero,
-    Fecha: factura.fecha,
-    Socio: factura.socio.numeroSocio,
-    Tarifa: factura.socio.tarifa,
-    NombreEmisor: factura.datosEmisor.nombre,
-    Cif: factura.datosEmisor.cif,
-    Ciudad: factura.datosEmisor.ciudad,
-    Meses: factura.meses,
-    "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda.codigo}`,
-    Base: `${factura.calcularBase()} ${configuracion.moneda.codigo}`,
-    IVA: `${factura.calcularIva()} ${configuracion.moneda.codigo}`,
-    Descuento: `${factura.calcularDescuento()} ${configuracion.moneda.codigo}`,
-    Total: `${factura.calcularTotal()} ${configuracion.moneda.codigo}`,
-    Domiciliacion: factura.cliente?.domiciliacion?.iban ?? "Sin indicar"
-  });
+//Se comenta porque mas tarde hacemos una funcion mejor para pintar las facturas
 
-  pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
-    Numero: duplicado.numero,
-    Fecha: duplicado.fecha,
-    Socio: duplicado.socio.numeroSocio,
-    Tarifa: duplicado.socio.tarifa,
-    NombreEmisor: duplicado.datosEmisor.nombre,
-    Cif: duplicado.datosEmisor.cif,
-    Ciudad: duplicado.datosEmisor.ciudad,
-    Meses: duplicado.meses,
-    "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
-    Base: `${duplicado.calcularBase()} ${configuracion.moneda.codigo}`,
-    IVA: `${duplicado.calcularIva()} ${configuracion.moneda.codigo}`,
-    Descuento: `${duplicado.calcularDescuento()} ${configuracion.moneda.codigo}`,
-    Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`,
-    Domiciliacion: duplicado.cliente?.domiciliacion?.iban ?? "Sin indicar"
-  });
-}
+//Pintar las dos fichas. Lo agrupamos en una función para repetirlo al pulsar el botón.
+// function pintarFacturas() {
+//   pintarFicha("#ficha-principal", `Factura ${factura.numero}`, {
+//     Numero: factura.numero,
+//     Fecha: factura.fecha,
+//     Socio: factura.socio.numeroSocio,
+//     Tarifa: factura.socio.tarifa,
+//     NombreEmisor: factura.datosEmisor.nombre,
+//     Cif: factura.datosEmisor.cif,
+//     Ciudad: factura.datosEmisor.ciudad,
+//     Meses: factura.meses,
+//     "Precio unitario": `${factura.precioUnitario} ${configuracion.moneda.codigo}`,
+//     Base: `${factura.calcularBase()} ${configuracion.moneda.codigo}`,
+//     IVA: `${factura.calcularIva()} ${configuracion.moneda.codigo}`,
+//     Descuento: `${factura.calcularDescuento()} ${configuracion.moneda.codigo}`,
+//     Total: `${factura.calcularTotal()} ${configuracion.moneda.codigo}`,
+//     Domiciliacion: factura.cliente?.domiciliacion?.iban ?? "Sin indicar"
+//   });
+
+//   pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
+//     Numero: duplicado.numero,
+//     Fecha: duplicado.fecha,
+//     Socio: duplicado.socio.numeroSocio,
+//     Tarifa: duplicado.socio.tarifa,
+//     NombreEmisor: duplicado.datosEmisor.nombre,
+//     Cif: duplicado.datosEmisor.cif,
+//     Ciudad: duplicado.datosEmisor.ciudad,
+//     Meses: duplicado.meses,
+//     "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda.codigo}`,
+//     Base: `${duplicado.calcularBase()} ${configuracion.moneda.codigo}`,
+//     IVA: `${duplicado.calcularIva()} ${configuracion.moneda.codigo}`,
+//     Descuento: `${duplicado.calcularDescuento()} ${configuracion.moneda.codigo}`,
+//     Total: `${duplicado.calcularTotal()} ${configuracion.moneda.codigo}`,
+//     Domiciliacion: duplicado.cliente?.domiciliacion?.iban ?? "Sin indicar"
+//   });
+// }
 
 pintarFacturas();
 
@@ -221,5 +223,61 @@ console.log(duplicado.cliente?.domiciliacion?.iban ?? "Sin indicar"); // Málaga
 // Métodos opcionales: solo se llaman si existen.
 factura.enviarPorEmail?.(); // No existe: no se llama y no hay error.
 
+pintarFacturas();
+
+// -----------------------------------------------------------------------------
+// 1.5 · Desestructuración
+// Reto: sustituir el pintado repetido por una función reutilizable que extraiga
+// de cada factura solo los datos que necesita.
+// -----------------------------------------------------------------------------
+
+// Desestructurar un objeto: se seleccionan las propiedades por su nombre.
+const { numeroSocio, tarifa = "completa" } = factura;
+console.log(numeroSocio, tarifa);
+
+// Renombrar y dar un valor predeterminado (solo se usa si el dato es undefined).
+const { numero: numeroSocioDuplicado, tarifaDuplicada = "mañanas" } = duplicado;
+console.log(numeroSocioDuplicado, tarifaDuplicada);
+
+
+// Calcular los totales de una factura y devolverlos agrupados en un objeto.
+function calcularTotales(unaFactura) {
+  return {
+    base: unaFactura.calcularBase(),
+    iva: unaFactura.calcularIva(),
+    total: unaFactura.calcularTotal()
+  };
+}
+
+
+// Desestructurar parámetros: la función recibe objetos y extrae lo que necesita.
+function pintarResumen(selector, {
+  numero,
+  fecha,
+  meses,
+  socio: { numeroSocio, tarifa = "completa" }
+}, { base, iva, total }) {
+
+  // Desestructurar un array: se selecciona por posición.
+  const [anio, mes, dia] = fecha.split("-");
+  const { moneda } = configuracion;
+  console.log(12);
+  console.log(moneda.codigo);
+    pintarFicha(selector, `Factura ${numero}`, {
+    Fecha: `${dia}/${mes}/${anio}`,
+    numero: `${numero}`,
+    meses: meses,
+    Socio: `${numeroSocio} Tarifa: (${tarifa})`,
+    Base: `${base} ${moneda.codigo}`,
+    IVA: `${iva} ${moneda.codigo}`,
+    Total: `${total} ${moneda.codigo}`
+  });
+}
+
+// Nueva versión de pintarFacturas(): ahora es la misma función para las dos fichas.
+function pintarFacturas() {
+  pintarResumen("#ficha-principal", factura, calcularTotales(factura));
+  pintarResumen("#oferta", duplicado, calcularTotales(duplicado));
+}
 
 pintarFacturas();
